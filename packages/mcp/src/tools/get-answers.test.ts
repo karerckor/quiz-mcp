@@ -90,7 +90,7 @@ function fakeService(seed: { quiz?: Quiz; state?: QuizState } = {}): QuizService
     async finishQuiz() {},
     async getState(id) {
       if (!quizzes.has(id)) throw new QuizNotFoundError(id);
-      return states.get(id) ?? { finished: false, answers: {} as Record<string, Answer> };
+      return states.get(id) ?? { finished: false, answers: {} };
     },
   };
 }
@@ -129,12 +129,12 @@ describe("get_answers handler", () => {
       items: Array<{ question: { _kind: string; id: string; text: string }; answer: Answer | null }>;
     };
     expect(sc.items).toHaveLength(1);
-    expect(sc.items[0]!.question).toEqual({
+    expect(sc.items[0].question).toEqual({
       _kind: "short_text",
       id: "s1",
       text: "Name?",
     });
-    expect(sc.items[0]!.answer).toEqual(answers.s1);
+    expect(sc.items[0].answer).toEqual(answers.s1);
 
     // content[0].text: summary line + blank line + JSON body matching structuredContent.
     const text = (result.content[0] as { type: "text"; text: string }).text;
@@ -168,12 +168,12 @@ describe("get_answers handler", () => {
     };
     expect(sc.finished).toBe(false);
     expect(sc.items).toHaveLength(3);
-    expect(sc.items[0]!.question.id).toBe("a");
-    expect(sc.items[0]!.answer).toEqual(answers.a);
-    expect(sc.items[1]!.question.id).toBe("b");
-    expect(sc.items[1]!.answer).toBeNull();
-    expect(sc.items[2]!.question.id).toBe("c");
-    expect(sc.items[2]!.answer).toBeNull();
+    expect(sc.items[0].question.id).toBe("a");
+    expect(sc.items[0].answer).toEqual(answers.a);
+    expect(sc.items[1].question.id).toBe("b");
+    expect(sc.items[1].answer).toBeNull();
+    expect(sc.items[2].question.id).toBe("c");
+    expect(sc.items[2].answer).toBeNull();
   });
 
   it("projects each question type to its compact form dropping UI-only fields", async () => {
