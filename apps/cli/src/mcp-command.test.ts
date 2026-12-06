@@ -11,7 +11,7 @@ const TEST_DEFINITION: QuizDefinition = {
 };
 
 describe("mcp-command integration: HostedService + RunnerHost + createRunnerServer", () => {
-  let host: RunnerHost;
+  let host: RunnerHost | undefined;
 
   afterEach(async () => {
     if (host && host.isRunning()) await host.stop();
