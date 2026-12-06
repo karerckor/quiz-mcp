@@ -33,7 +33,8 @@ export function raiseIssue(code: IssueCode, params?: IssueParams): string {
 export function parseIssueFromZodMessage(message: string): Issue | null {
   if (!message.startsWith(PREFIX)) return null;
   try {
-    const parsed = JSON.parse(message.slice(PREFIX.length)) as Issue;
+    // JSON.parse can yield null despite the Issue shape we expect.
+    const parsed = JSON.parse(message.slice(PREFIX.length)) as Issue | null;
     if (typeof parsed?.code !== "string") return null;
     return parsed;
   } catch {
