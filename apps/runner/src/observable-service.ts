@@ -19,7 +19,7 @@ export function withFinishHook(inner: QuizService, onFinish: FinishHook): QuizSe
         inner.getState(quizId),
       ]);
       queueMicrotask(() => {
-        onFinish({ quizId, quiz, state }).catch((err) => {
+        onFinish({ quizId, quiz, state }).catch((err: unknown) => {
           console.error("onFinish hook failed:", err);
         });
       });

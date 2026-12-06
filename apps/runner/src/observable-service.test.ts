@@ -25,7 +25,7 @@ describe("withFinishHook", () => {
     await flush();
 
     expect(onFinish).toHaveBeenCalledTimes(1);
-    const ctx = onFinish.mock.calls[0]![0];
+    const ctx = onFinish.mock.calls[0][0];
     expect(ctx.quizId).toBe("q1");
     expect(ctx.quiz).toEqual(QUIZ);
     expect(ctx.state.finished).toBe(true);

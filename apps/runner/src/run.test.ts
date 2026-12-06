@@ -14,7 +14,7 @@ const QUIZ = {
 describe("run (integration)", () => {
   let tmp: string;
   beforeAll(() => { tmp = mkdtempSync(join(tmpdir(), "run-")); });
-  afterAll(() => rmSync(tmp, { recursive: true, force: true }));
+  afterAll(() => { rmSync(tmp, { recursive: true, force: true }); });
 
   it("loads quiz, serves it, captures finish via HTTP, writes JSON file, exits 0", async () => {
     const quizPath = join(tmp, "q.json");

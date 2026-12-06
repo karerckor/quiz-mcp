@@ -35,7 +35,7 @@ export async function loadQuiz(source: QuizSource, stdin: Readable): Promise<Qui
   try {
     parsed = JSON.parse(raw);
   } catch (err) {
-    throw new Error(`invalid JSON: ${(err as Error).message}`);
+    throw new Error(`invalid JSON: ${(err as Error).message}`, { cause: err });
   }
 
   const result = QuizSchema.safeParse(parsed);

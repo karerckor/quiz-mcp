@@ -58,18 +58,9 @@ export async function run(options: RunOptions): Promise<number> {
 
   return await new Promise<number>((resolve) => {
     const quizParam = quiz;
-    let listener: ReturnType<typeof serve>;
     let shuttingDown = false;
 
-    const onSigint = () => shutdown(130);
-
-    const shutdown = (code: number) => {
-      if (shuttingDown) return;
-      shuttingDown = true;
-      process.removeListener("SIGINT", onSigint);
-      listener.close(() => resolve(code));
-      setTimeout(() => resolve(code), HARD_SHUTDOWN_MS).unref();
-    };
+    const onSigint = () => { shutdown(130); };
 
     const onFinish = async (ctx: {
       quizId: string;
@@ -84,7 +75,7 @@ export async function run(options: RunOptions): Promise<number> {
         tasks.push(
           sendWebhook(url, report)
             .then(() => ({ ok: true, detail: `Webhook POST ${url} → 200` }))
-            .catch((err) => ({ ok: false, detail: `Webhook POST ${url} → ${(err as Error).message}` })),
+            .catch((err: unknown) => ({ ok: false, detail: `Webhook POST ${url} → ${(err as Error).message}` })),
         );
       }
       if (args.output) {
@@ -92,7 +83,7 @@ export async function run(options: RunOptions): Promise<number> {
         tasks.push(
           writeReportFile(path, report)
             .then(() => ({ ok: true, detail: `Saved to ${path}` }))
-            .catch((err) => ({ ok: false, detail: `Write ${path} failed: ${(err as Error).message}` })),
+            .catch((err: unknown) => ({ ok: false, detail: `Write ${path} failed: ${(err as Error).message}` })),
         );
       }
 
@@ -105,12 +96,12 @@ export async function run(options: RunOptions): Promise<number> {
       }
 
       const exitCode = results.some((r) => !r.ok) ? 2 : 0;
-      setTimeout(() => shutdown(exitCode), GRACE_MS);
+      setTimeout(() => { shutdown(exitCode); }, GRACE_MS);
     };
 
     const service = withFinishHook(
       createInMemoryQuizService([quizParam]),
-      onFinish as never,
+      onFinish,
     );
     const app = createRunnerServer({
       service,
@@ -118,25 +109,36 @@ export async function run(options: RunOptions): Promise<number> {
       uiAssetsDir: resolveBundledUiDir(),
     });
 
-    listener = serve({ fetch: app.fetch, port: args.port ?? 0 });
+    const listener = serve({ fetch: app.fetch, port: args.port ?? 0 });
+
+    // Hoisted so the callbacks above can reference it while `listener` stays const.
+    function shutdown(code: number): void {
+      if (shuttingDown) return;
+      shuttingDown = true;
+      process.removeListener("SIGINT", onSigint);
+      listener.close(() => { resolve(code); });
+      setTimeout(() => { resolve(code); }, HARD_SHUTDOWN_MS).unref();
+    }
 
     process.once("SIGINT", onSigint);
 
-    queueMicrotask(async () => {
-      const addr = listener.address() as AddressInfo;
-      const port = addr.port;
-      const url = `http://localhost:${port}`;
-      console.log(`Quiz runner ready: ${url}`);
+    queueMicrotask(() => {
+      void (async () => {
+        const addr = listener.address() as AddressInfo;
+        const port = addr.port;
+        const url = `http://localhost:${port}`;
+        console.log(`Quiz runner ready: ${url}`);
 
-      if (args.open) openBrowser(url);
+        if (args.open) openBrowser(url);
 
-      if (options.onReady) {
-        try {
-          await options.onReady({ url, port });
-        } catch (err) {
-          console.error("onReady handler failed:", err);
+        if (options.onReady) {
+          try {
+            await options.onReady({ url, port });
+          } catch (err) {
+            console.error("onReady handler failed:", err);
+          }
         }
-      }
+      })();
     });
   });
 }
