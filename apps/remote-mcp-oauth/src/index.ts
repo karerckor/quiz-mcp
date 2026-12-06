@@ -13,12 +13,14 @@ export class QuizMCP extends McpAgent<Env, unknown, Props> {
 	server!: McpServer;
 
 	async init() {
+		const props = this.props;
+		if (!props) throw new Error("QuizMCP.init requires authenticated props");
 		const service = new QuizService(
 			this.env.QUIZ_KV,
-			this.props!.user.id,
+			props.user.id,
 			this.env.QUIZ_TTL_SECONDS,
 		);
-		const userId = this.props!.user.id;
+		const userId = props.user.id;
 		const baseUrl = this.env.QUIZ_RUNNER_URL.replace(/\/+$/, "");
 		this.server = createQuizMcpServer(service, () => `${baseUrl}/${userId}`, {
 			openBrowser: noopOpenBrowser,
@@ -76,8 +78,8 @@ export class QuizMCP extends McpAgent<Env, unknown, Props> {
 
 export default new OAuthProvider({
 	apiRoute: "/mcp",
-	apiHandler: QuizMCP.serve("/mcp", { binding: "MCP_QUIZ_OBJECT" }) as any,
-	defaultHandler: AuthkitHandler as any, // Use 'any' for maximum flexibility
+	apiHandler: QuizMCP.serve("/mcp", { binding: "MCP_QUIZ_OBJECT" }),
+	defaultHandler: AuthkitHandler, // Use 'any' for maximum flexibility
 	authorizeEndpoint: "/authorize",
 	tokenEndpoint: "/token",
 	clientRegistrationEndpoint: "/register",

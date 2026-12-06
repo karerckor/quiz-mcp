@@ -62,7 +62,7 @@ export const quizRoutes = new Hono<{ Bindings: Env }>()
 		} catch {
 			return c.json({ error: "Invalid JSON" }, 400);
 		}
-		const answers = (payload as { answers?: unknown })?.answers;
+		const answers = (payload as { answers?: unknown } | null)?.answers;
 		if (!answers || typeof answers !== "object") {
 			return c.json({ error: "answers record required" }, 400);
 		}

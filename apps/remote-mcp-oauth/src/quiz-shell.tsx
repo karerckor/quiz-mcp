@@ -12,7 +12,8 @@ type Manifest = Record<string, ManifestEntry>;
 const ENTRY_KEY = "src/main.tsx";
 
 function resolveAssets(): { js: string; css: string } {
-	const entry = (manifest as Manifest)[ENTRY_KEY];
+	// The manifest is external JSON; the entry key may be absent at runtime.
+	const entry = (manifest as Manifest)[ENTRY_KEY] as ManifestEntry | undefined;
 	if (!entry) throw new Error(`runner-ui manifest missing entry "${ENTRY_KEY}"`);
 	const css = entry.css?.[0];
 	if (!css) throw new Error(`runner-ui manifest entry "${ENTRY_KEY}" has no CSS`);
