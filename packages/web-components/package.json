@@ -18,7 +18,7 @@
   "scripts": {
     "build": "vite build",
     "dev": "vite build --watch",
-    "lint": "echo 'lint ok'",
+    "lint": "eslint .",
     "typecheck": "svelte-check --tsconfig ./tsconfig.json",
     "clean": "rm -rf dist *.tsbuildinfo"
   },

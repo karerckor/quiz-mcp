@@ -8,10 +8,9 @@
 		"deploy": "wrangler deploy",
 		"dev": "wrangler dev",
 		"format": "oxfmt --write .",
-		"lint": "oxlint",
-		"lint:fix": "oxlint --fix",
+		"lint": "eslint .",
 		"start": "wrangler dev",
-		"type-check": "tsc --noEmit"
+		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
 		"@cloudflare/workers-oauth-provider": "^0.4.0",
@@ -29,7 +28,6 @@
 	"devDependencies": {
 		"@cloudflare/workers-types": "^4.20260402.1",
 		"oxfmt": "^0.43.0",
-		"oxlint": "^1.58.0",
 		"typescript": "6.0.2",
 		"wrangler": "^4.79.0"
 	}

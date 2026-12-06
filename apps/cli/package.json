@@ -11,7 +11,7 @@
   "scripts": {
     "build": "pnpm clean && tsup",
     "dev": "tsup --watch",
-    "lint": "echo 'lint ok'",
+    "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "clean": "rm -rf dist *.tsbuildinfo"

@@ -9,7 +9,9 @@
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
-    "lint": "turbo run lint",
+    "lint": "turbo run lint && pnpm lint:scripts",
+    "lint:scripts": "eslint scripts",
+    "prepare": "husky",
     "typecheck": "turbo run typecheck",
     "clean": "turbo run clean",
     "test": "turbo run test",
@@ -20,16 +22,27 @@
     "schema:check": "turbo run check:schema"
   },
   "devDependencies": {
+    "@eslint/js": "^10",
     "@quiz-mcp/core": "workspace:^",
     "@types/node": "^25.6.0",
     "ajv": "^8.18.0",
     "ajv-formats": "^3.0.1",
+    "eslint": "^10",
+    "eslint-plugin-svelte": "^3",
+    "globals": "^17",
+    "husky": "^9",
+    "lint-staged": "^17",
+    "svelte-eslint-parser": "^1",
     "tsup": "^8.5.1",
     "tsx": "^4.21.0",
     "turbo": "^2",
     "typescript": "^5.8",
+    "typescript-eslint": "^8",
     "vitest": "^2",
     "zod-to-json-schema": "^3"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,mts,cts,js,jsx,cjs,mjs,svelte}": "eslint --fix --no-warn-ignored"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
