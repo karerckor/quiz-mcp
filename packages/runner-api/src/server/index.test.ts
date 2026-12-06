@@ -94,7 +94,8 @@ describe("createRunnerServer", () => {
     const body = await (await app.request("/mini")).text();
     const match = body.match(/<script type="application\/json" id="quiz-i18n">([\s\S]*?)<\/script>/);
     expect(match).not.toBeNull();
-    const parsed = JSON.parse(match![1]);
+    if (!match) throw new Error("expected a quiz-i18n script payload");
+    const parsed: unknown = JSON.parse(match[1]);
     expect(parsed).toEqual({ "button.back": "Назад" });
   });
 

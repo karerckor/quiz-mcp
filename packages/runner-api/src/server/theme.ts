@@ -77,7 +77,9 @@ export const DEFAULT_THEME: SemanticTheme = {
 export function themeToCssVars(theme: SemanticTheme | undefined): Record<string, string> {
   if (!theme) return {};
   const out: Record<string, string> = {};
-  for (const [key, value] of Object.entries(theme)) {
+  // Object.entries includes keys explicitly set to undefined at runtime,
+  // even though its TS signature claims plain string values.
+  for (const [key, value] of Object.entries(theme) as [string, string | undefined][]) {
     if (value == null) continue;
     const cssVar = TOKEN_MAP[key as keyof SemanticTheme];
     if (cssVar) out[cssVar] = value;

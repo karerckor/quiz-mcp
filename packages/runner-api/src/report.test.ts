@@ -67,7 +67,7 @@ describe("toAnswersReport", () => {
     };
     const report = toAnswersReport(quiz, { finished: false, answers: {} });
 
-    expect(report.items[0]!.question).toEqual({
+    expect(report.items[0].question).toEqual({
       _kind: "single_choice",
       id: "sc",
       title: "Pick one",
@@ -77,10 +77,10 @@ describe("toAnswersReport", () => {
         { id: "opt-b", label: "B" },
       ],
     });
-    expect(report.items[0]!.question).not.toHaveProperty("mode");
-    expect(report.items[0]!.question).not.toHaveProperty("required");
-    expect(report.items[0]!.question).not.toHaveProperty("score");
-    expect(report.items[0]!.answer).toBeNull();
+    expect(report.items[0].question).not.toHaveProperty("mode");
+    expect(report.items[0].question).not.toHaveProperty("required");
+    expect(report.items[0].question).not.toHaveProperty("score");
+    expect(report.items[0].answer).toBeNull();
   });
 
   it("produced output parses with AnswersReportSchema", () => {
