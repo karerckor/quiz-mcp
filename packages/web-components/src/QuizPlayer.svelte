@@ -48,9 +48,9 @@
     { focusQuestion: (questionId: string) => void } | undefined
   >();
 
-  const hostEl = $host() as HTMLElement & {
+  const hostEl = $host<HTMLElement & {
     focusQuestion?: (questionId: string) => void;
-  };
+  }>();
 
   // DaisyUI compiles theme tokens against `:root` and theme variants against
   // `[data-theme="..."]`. Neither matches inside a shadow tree by default:
@@ -114,10 +114,11 @@
       attributes: true,
       attributeFilter: ['data-theme'],
     });
-    return () => observer.disconnect();
+    return () => { observer.disconnect(); };
   });
 </script>
 
+<!-- eslint-disable-next-line svelte/no-at-html-tags -- bundled component CSS rewritten for shadow DOM, not user input -->
 {@html `<style>${scopedShadowStyles}</style>`}
 
 {#snippet prevSnippet({
