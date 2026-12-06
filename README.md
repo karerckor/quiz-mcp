@@ -180,7 +180,9 @@ pnpm install
 |---|---|
 | `pnpm build` | Build all packages (Turborepo respects the `^build` graph). |
 | `pnpm test` | Run the full test suite. |
+| `pnpm lint` | Run lint tasks across the workspace. |
 | `pnpm typecheck` | Type-check every package. |
+| `pnpm typecheck:scripts` | Type-check the build and schema scripts in `scripts/`. |
 | `pnpm dev` | Watch mode, parallel across packages. |
 
 ## Quiz schema
