@@ -33,14 +33,14 @@
         placeholder={part.placeholder ?? t('question.fillgaps.gap_placeholder')}
         value={fills[part.gapId] ?? ''}
         {disabled}
-        oninput={(e) => setGap(part.gapId, (e.currentTarget as HTMLInputElement).value)}
+        oninput={(e) => { setGap(part.gapId, (e.currentTarget).value); }}
       />{:else}<MdSelect
         inline
         options={part.options.map((o) => ({ id: o.id, text: o.label }))}
         value={fills[part.gapId] ?? ''}
         placeholder="—"
         {disabled}
-        onChange={(val) => setGap(part.gapId, val)}
+        onChange={(val) => { setGap(part.gapId, val); }}
       />{/if}
   {/each}
 </div>

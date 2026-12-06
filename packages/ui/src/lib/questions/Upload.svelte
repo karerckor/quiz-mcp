@@ -59,7 +59,8 @@
     const take = picked.slice(0, remaining);
 
     if (question.maxSizeBytes) {
-      const tooBig = take.find((f) => f.size > question.maxSizeBytes!);
+      const maxSizeBytes = question.maxSizeBytes;
+      const tooBig = take.find((f) => f.size > maxSizeBytes);
       if (tooBig) {
         err = t('validation.issue.file_too_large_named', {
           name: tooBig.name,
@@ -133,7 +134,7 @@
 
   {#if files.length > 0}
     <ul class="mt-3 flex flex-col gap-2">
-      {#each files as f, i (f.url + i)}
+      {#each files as f, i (f.url + String(i))}
         <li class="flex items-center gap-3 rounded-box border border-base-300 bg-base-200 px-3 py-2">
           <span class="grow truncate">
             <span class="font-medium">{f.name}</span>
@@ -148,7 +149,7 @@
             type="button"
             class="btn btn-ghost btn-xs text-error"
             {disabled}
-            onclick={() => removeAt(i)}
+            onclick={() => { removeAt(i); }}
           >
             {t('button.remove_file')}
           </button>

@@ -95,7 +95,7 @@
           role="option"
           aria-selected={value === ''}
           class="text-base-content/60 w-full px-3 py-2 text-left italic hover:bg-base-300"
-          onclick={() => pick('')}
+          onclick={() => { pick(''); }}
           tabindex="0"
         >
           {placeholder}
@@ -112,7 +112,7 @@
               'w-full px-3 py-2 text-left hover:bg-base-300',
               value === opt.id ? 'bg-primary/10 font-medium text-primary' : '',
             ]}
-            onclick={() => pick(opt.id)}
+            onclick={() => { pick(opt.id); }}
             tabindex="0"
           >
             <Md content={opt.text} inline />

@@ -68,9 +68,10 @@ export type TranslateParams = Record<string, string | number> & { count?: number
 export type Translate = (key: I18nKey, params?: TranslateParams) => string;
 
 export function makeTranslator(dict: I18nDict): Translate {
+  // Dictionary lookups miss at runtime for unknown keys despite the Record type.
   const resolve = (key: string): string =>
-    (dict as Record<string, string>)[key] ??
-    (DEFAULT_I18N as Record<string, string>)[key] ??
+    (dict as Record<string, string | undefined>)[key] ??
+    (DEFAULT_I18N as Record<string, string | undefined>)[key] ??
     key;
 
   return (key, params) => {
@@ -83,7 +84,7 @@ export function makeTranslator(dict: I18nDict): Translate {
     const template = resolve(effectiveKey);
     if (!params) return template;
     return template.replace(/\{(\w+)\}/g, (_, name) =>
-      params[name] != null ? String(params[name]) : "",
+      (params[name] as string | number | undefined) != null ? String(params[name]) : "",
     );
   };
 }

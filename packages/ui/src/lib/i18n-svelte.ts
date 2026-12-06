@@ -30,5 +30,5 @@ export function useI18n(): Translate {
   const getter = getContext<(() => I18nDict) | undefined>(I18N_CONTEXT_KEY);
   if (!getter) return makeTranslator({});
   return ((key: I18nKey, params?: TranslateParams) =>
-    makeTranslator(getter())(key, params)) as Translate;
+    makeTranslator(getter())(key, params));
 }

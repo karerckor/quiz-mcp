@@ -58,7 +58,7 @@
       value={selections[0] ?? ''}
       placeholder={t('question.dropdown.placeholder')}
       {disabled}
-      onChange={(val) => emit(val ? [val] : [])}
+      onChange={(val) => { emit(val ? [val] : []); }}
     />
   {:else if question.mode === 'multiple'}
     <div class="border-base-300 rounded-box flex flex-col gap-1 border p-2">
@@ -75,7 +75,7 @@
             class="checkbox checkbox-primary checkbox-sm mt-0.5"
             {checked}
             {disabled}
-            onchange={() => toggleOption(option.id)}
+            onchange={() => { toggleOption(option.id); }}
           />
           <span class="label-text text-base-content">
             <Md content={option.label} inline />
@@ -94,7 +94,7 @@
           class:badge-primary={active}
           class:badge-outline={!active}
           {disabled}
-          onclick={() => toggleTag(option.id)}
+          onclick={() => { toggleTag(option.id); }}
         >
           <Md content={option.label} inline />
         </button>
@@ -111,7 +111,7 @@
             type="button"
             class="btn btn-xs btn-circle btn-ghost"
             aria-label={t('button.remove_tag_aria')}
-            onclick={() => toggleTag(tag)}
+            onclick={() => { toggleTag(tag); }}
           >
             ✕
           </button>

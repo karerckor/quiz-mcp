@@ -3,6 +3,7 @@
     MultipleChoiceQuestion,
     MultipleChoiceAnswer,
   } from '@quiz-mcp/core';
+  import { SvelteSet } from 'svelte/reactivity';
   import AttachmentView from '../shared/AttachmentView.svelte';
   import { useI18n } from '../i18n-svelte.js';
   import Md from '../shared/Md.svelte';
@@ -31,7 +32,7 @@
   });
 
   function toggle(optionId: string) {
-    const next = new Set(selected);
+    const next = new SvelteSet(selected);
     if (next.has(optionId)) next.delete(optionId);
     else next.add(optionId);
     onChange({
@@ -61,7 +62,7 @@
           class="checkbox checkbox-primary mt-0.5"
           {checked}
           {disabled}
-          onchange={() => toggle(option.id)}
+          onchange={() => { toggle(option.id); }}
         />
         <span class="flex min-w-0 grow flex-col gap-2">
           <span class="label-text text-base-content"><Md content={option.label} inline /></span>
