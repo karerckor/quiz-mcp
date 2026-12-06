@@ -18,7 +18,8 @@ export const ISSUE_TO_KEY: Record<IssueCode, I18nKey> = {
 };
 
 export function formatIssue(issue: Issue, t: Translate): string {
-  const key = ISSUE_TO_KEY[issue.code];
+  // issue.code is decoded from external JSON; unknown codes must fall back.
+  const key = ISSUE_TO_KEY[issue.code] as I18nKey | undefined;
   if (!key) return issue.code;
   const params = (issue.params ?? {}) as Record<string, string | number>;
   return t(key, params);
