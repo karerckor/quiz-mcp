@@ -26,7 +26,7 @@ export const gradeFillGaps: Grader<FillGapsQuestion, FillGapsAnswer, FillGapsKey
     const gapIds = Object.keys(key.correctFills);
     const perGap = gapIds.map((gapId) => {
       const submitted = normalize(answer.fills[gapId] ?? '', key.caseSensitive, key.trim);
-      const accepted = key.correctFills[gapId]!.map((v) =>
+      const accepted = key.correctFills[gapId].map((v) =>
         normalize(v, key.caseSensitive, key.trim),
       );
       return { gapId, correct: accepted.includes(submitted) };

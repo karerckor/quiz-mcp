@@ -2,6 +2,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { Hono } from "hono";
 import type { AddressInfo } from "node:net";
 import { RunnerHost } from "./runner-host.js";
+import type { RunnerHostDeps } from "./runner-host.js";
+
+type ServeFn = NonNullable<RunnerHostDeps["serve"]>;
 
 type FakeServeCall = {
   app: Hono;
@@ -13,16 +16,16 @@ function makeFakeServe() {
   const calls: FakeServeCall[] = [];
   const errorHandlers: Array<(err: Error) => void> = [];
   const closeHandlers: Array<(cb: () => void) => void> = [];
-  const fakeServe: any = (opts: { fetch: unknown; port: number }, cb: (info: AddressInfo) => void) => {
+  const fakeServe: ServeFn = (opts: { fetch: unknown; port: number }, cb: (info: AddressInfo) => void) => {
     const instance = {
-      close: (done: () => void) => done(),
+      close: (done: () => void) => { done(); },
       on: (event: string, handler: (err: Error) => void) => {
         if (event === "error") errorHandlers.push(handler);
       },
     };
     closeHandlers.push(instance.close);
     calls.push({ app: opts.fetch as Hono, onListen: cb, instance });
-    queueMicrotask(() => cb({ port: 4000 + calls.length - 1 } as AddressInfo));
+    queueMicrotask(() => { cb({ port: 4000 + calls.length - 1 } as AddressInfo); });
     return instance;
   };
   return { fakeServe, calls, errorHandlers };
@@ -156,11 +159,11 @@ describe("RunnerHost", () => {
   });
 
   it("resets to stopped when the listener errors before listen, allowing retry", async () => {
-    const erroringServe: any = (_opts: unknown, _cb: unknown) => {
+    const erroringServe: ServeFn = (_opts: unknown, _cb: unknown) => {
       const instance = {
-        close: (done: () => void) => done(),
+        close: (done: () => void) => { done(); },
         on: (event: string, handler: (err: Error) => void) => {
-          if (event === "error") queueMicrotask(() => handler(new Error("boom")));
+          if (event === "error") queueMicrotask(() => { handler(new Error("boom")); });
         },
       };
       return instance;
@@ -182,10 +185,10 @@ describe("RunnerHost", () => {
 
   it("stop() called during starting waits for the listen to resolve then closes", async () => {
     let resolveListen: ((info: AddressInfo) => void) | undefined;
-    const fakeServe: any = (_opts: unknown, cb: (info: AddressInfo) => void) => {
+    const fakeServe: ServeFn = (_opts: unknown, cb: (info: AddressInfo) => void) => {
       resolveListen = cb;
       return {
-        close: (done: () => void) => done(),
+        close: (done: () => void) => { done(); },
         on: () => {},
       };
     };

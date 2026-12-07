@@ -19,7 +19,7 @@ describe("sendWebhook", () => {
     await sendWebhook("https://example.com/hook", REPORT);
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    const [url, init] = fetchMock.mock.calls[0]!;
+    const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("https://example.com/hook");
     expect(init.method).toBe("POST");
     expect(init.headers).toMatchObject({ "Content-Type": "application/json" });

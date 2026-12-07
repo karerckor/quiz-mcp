@@ -40,5 +40,6 @@
   dark:prose-invert: flips prose colors when DaisyUI dark theme is active.
   <div> is required (not <span>) because block elements like <table>/<pre> are valid children.
 -->
+<!-- eslint-disable-next-line svelte/no-at-html-tags -- intentional markdown rendering: HTML is marked output for trusted quiz content -->
 <div class="prose prose-sm max-w-none dark:prose-invert">{@html html}</div>
 

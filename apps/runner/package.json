@@ -11,7 +11,7 @@
     "dev:server": "tsc && concurrently -k \"tsc -w --preserveWatchOutput\" \"node --watch dist/index.js\"",
     "build": "pnpm clean && tsup",
     "start": "node dist/cli.js",
-    "lint": "echo 'lint ok'",
+    "lint": "eslint .",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf dist *.tsbuildinfo"

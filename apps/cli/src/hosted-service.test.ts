@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import type { Answer, Quiz, QuizDefinition } from "@quiz-mcp/core";
+import type { Quiz, QuizDefinition } from "@quiz-mcp/core";
 import type { QuizService, QuizState } from "@quiz-mcp/runner-api";
 import { HostedService } from "./hosted-service.js";
+import type { RunnerHost } from "./runner-host.js";
 
 const QUIZ: Quiz = { id: "q1", title: "T", questions: [] };
 const DEFINITION: QuizDefinition = { title: "T", questions: [] };
@@ -20,12 +21,17 @@ function fakeInner(seed: { state?: QuizState } = {}): QuizService & { calls: str
       return quiz;
     },
     async quizExists(id) { calls.push(`quizExists:${id}`); return quizzes.has(id); },
-    async getQuiz(id) { calls.push(`getQuiz:${id}`); return quizzes.get(id)!; },
-    async saveAnswer(id, a) { calls.push(`saveAnswer:${id}`); },
+    async getQuiz(id) {
+      calls.push(`getQuiz:${id}`);
+      const quiz = quizzes.get(id);
+      if (!quiz) throw new Error(`fakeInner: no quiz registered for ${id}`);
+      return quiz;
+    },
+    async saveAnswer(id, _a) { calls.push(`saveAnswer:${id}`); },
     async finishQuiz(id, answers) { calls.push(`finishQuiz:${id}`); states.set(id, { finished: true, answers }); },
     async getState(id) {
       calls.push(`getState:${id}`);
-      return states.get(id) ?? { finished: false, answers: {} as Record<string, Answer> };
+      return states.get(id) ?? { finished: false, answers: {} };
     },
   };
 }
@@ -44,7 +50,7 @@ describe("HostedService", () => {
   it("registerQuiz order: ensureStarted → inner.registerQuiz → trackActive, returns assigned quiz", async () => {
     const inner = fakeInner();
     const host = fakeHost();
-    const hosted = new HostedService(inner, host as any);
+    const hosted = new HostedService(inner, host as unknown as RunnerHost);
 
     const quiz = await hosted.registerQuiz(DEFINITION);
 
@@ -60,7 +66,7 @@ describe("HostedService", () => {
   it("getState with finished:false does not markRead or stop", async () => {
     const inner = fakeInner();
     const host = fakeHost();
-    const hosted = new HostedService(inner, host as any);
+    const hosted = new HostedService(inner, host as unknown as RunnerHost);
 
     const state = await hosted.getState("q1");
 
@@ -73,7 +79,7 @@ describe("HostedService", () => {
     const inner = fakeInner({ state: { finished: true, answers: {} } });
     const host = fakeHost();
     host.shouldAutoStop.mockReturnValue(false);
-    const hosted = new HostedService(inner, host as any);
+    const hosted = new HostedService(inner, host as unknown as RunnerHost);
 
     await hosted.getState("q1");
 
@@ -85,7 +91,7 @@ describe("HostedService", () => {
     const inner = fakeInner({ state: { finished: true, answers: {} } });
     const host = fakeHost();
     host.shouldAutoStop.mockReturnValue(true);
-    const hosted = new HostedService(inner, host as any);
+    const hosted = new HostedService(inner, host as unknown as RunnerHost);
 
     const state = await hosted.getState("q1");
 
@@ -97,11 +103,11 @@ describe("HostedService", () => {
   it("quizExists / getQuiz / saveAnswer / finishQuiz pass through", async () => {
     const inner = fakeInner();
     const host = fakeHost();
-    const hosted = new HostedService(inner, host as any);
+    const hosted = new HostedService(inner, host as unknown as RunnerHost);
 
     await hosted.quizExists("q1");
     await hosted.getQuiz("q1");
-    await hosted.saveAnswer("q1", { questionId: "x", _kind: "short_text", text: "hi" } as Answer);
+    await hosted.saveAnswer("q1", { questionId: "x", _kind: "short_text", text: "hi" });
     await hosted.finishQuiz("q1", {});
 
     expect(inner.calls).toEqual(

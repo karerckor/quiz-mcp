@@ -64,10 +64,12 @@ export const QuizHost = ({ quizId, quiz }: QuizHostProps) => {
     const player = playerRef.current;
     if (!player) return;
 
-    let cancelled = false;
-    (async () => {
+    // Object holder so the cleanup closure's mutation is visible to the async
+    // body (a plain `let` boolean is narrowed to `false` across closures).
+    const lifecycle = { cancelled: false };
+    void (async () => {
       await customElements.whenDefined("quiz-player");
-      if (cancelled) return;
+      if (lifecycle.cancelled) return;
       player.i18n = i18nDict;
       if (themeSheet) {
         const shadow = player.shadowRoot;
@@ -86,13 +88,15 @@ export const QuizHost = ({ quizId, quiz }: QuizHostProps) => {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(detail),
-      }).catch((err) => console.error("Failed to save answer:", err));
+      }).catch((err: unknown) => { console.error("Failed to save answer:", err); });
     };
 
     const onValidationError = (event: Event) => {
       const detail = (event as CustomEvent).detail as { report: ValidateQuizResult };
       const questions = player.quiz?.questions ?? [];
-      const byId = Object.fromEntries(questions.map((q) => [q.id, q]));
+      // Report keys may reference questions absent from player.quiz.
+      const byId: Record<string, (typeof questions)[number] | undefined> =
+        Object.fromEntries(questions.map((q) => [q.id, q]));
       const next = Object.entries(detail.report.byQuestion)
         .filter(([, res]) => !res.success)
         .map(([qid, res]) => {
@@ -115,7 +119,7 @@ export const QuizHost = ({ quizId, quiz }: QuizHostProps) => {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ answers: detail.answers }),
-      }).catch((err) => console.error("Failed to finish quiz:", err));
+      }).catch((err: unknown) => { console.error("Failed to finish quiz:", err); });
     };
 
     player.addEventListener("quiz-answer", onAnswer);
@@ -123,7 +127,7 @@ export const QuizHost = ({ quizId, quiz }: QuizHostProps) => {
     player.addEventListener("quiz-finish", onFinish);
 
     return () => {
-      cancelled = true;
+      lifecycle.cancelled = true;
       player.removeEventListener("quiz-answer", onAnswer);
       player.removeEventListener("quiz-validation-error", onValidationError);
       player.removeEventListener("quiz-finish", onFinish);
@@ -173,9 +177,9 @@ export const QuizHost = ({ quizId, quiz }: QuizHostProps) => {
               </p>
             </div>
             <ul class="space-y-1.5">
-              {errors!.map((err) => (
+              {errors.map((err) => (
                 <li key={err.questionId} class="flex flex-wrap items-baseline gap-x-2">
-                  <button type="button" class="link link-hover font-semibold" onClick={() => focusQuestion(err.questionId)}>
+                  <button type="button" class="link link-hover font-semibold" onClick={() => { focusQuestion(err.questionId); }}>
                     {err.title}
                   </button>
                   <span class="text-sm opacity-90">{err.messages.join("; ")}</span>

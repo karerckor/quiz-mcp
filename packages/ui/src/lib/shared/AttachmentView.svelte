@@ -20,7 +20,8 @@
   const hljsStyles = hljsTheme + '\n' + hljsOverrides;
 
   function highlightCode(code: string, language: string): string {
-    const lang = language?.toLowerCase();
+    // Defensive: attachment JSON may come from unvalidated external quizzes.
+    const lang = (language as string | undefined)?.toLowerCase();
     if (lang && hljs.getLanguage(lang)) {
       return hljs.highlight(code, { language: lang, ignoreIllegals: true }).value;
     }
@@ -53,10 +54,12 @@
     <span aria-hidden="true">📎</span>
     <span>{attachment.alt ?? attachment.url}</span>
   </a>
+<!-- eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- a bare {:else} does not narrow the union in svelte-eslint-parser; the explicit check keeps .code/.language typed -->
 {:else if attachment.type === 'code'}
+  <!-- eslint-disable-next-line svelte/no-at-html-tags -- bundled highlight.js theme CSS, not user input -->
   {@html `<style>${hljsStyles}</style>`}
   <div class="mockup-code text-sm">
-    <pre><code
-        class="hljs language-{attachment.language}">{@html highlightCode(attachment.code, attachment.language)}</code></pre>
+    <!-- eslint-disable-next-line svelte/no-at-html-tags -- highlight.js escapes the source code; output is safe HTML -->
+    <pre><code class="hljs language-{attachment.language}">{@html highlightCode(attachment.code, attachment.language)}</code></pre>
   </div>
 {/if}

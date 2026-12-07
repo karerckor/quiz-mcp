@@ -20,9 +20,9 @@ export async function runMcpStdio(): Promise<void> {
     await host.stop();
     process.exit(0);
   };
-  process.once("SIGINT", shutdown);
-  process.once("SIGTERM", shutdown);
-  process.stdin.once("close", shutdown);
+  process.once("SIGINT", () => { void shutdown(); });
+  process.once("SIGTERM", () => { void shutdown(); });
+  process.stdin.once("close", () => { void shutdown(); });
 
   await server.connect(new StdioServerTransport());
 }

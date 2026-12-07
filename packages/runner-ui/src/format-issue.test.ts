@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Issue, IssueCode } from "@quiz-mcp/core/validation";
+import type { IssueCode } from "@quiz-mcp/core/validation";
 import { makeTranslator } from "@quiz-mcp/ui/i18n";
 import { formatIssue, ISSUE_TO_KEY } from "./format-issue";
 
@@ -9,7 +9,7 @@ describe("formatIssue", () => {
   it("maps every IssueCode to a localized string", () => {
     const codes: IssueCode[] = Object.keys(ISSUE_TO_KEY) as IssueCode[];
     for (const code of codes) {
-      const out = formatIssue({ code } as Issue, t);
+      const out = formatIssue({ code }, t);
       expect(out).not.toBe("");
       expect(out).not.toContain("{");
     }

@@ -85,7 +85,7 @@ export function parseCliArgs(argv: string[], isStdinTty: boolean): Args {
       "exactly one source required (--url, --file, --json, or piped stdin)",
     );
   }
-  const source = sources[0]!;
+  const source = sources[0];
 
   const onComplete = typeof values["on-complete"] === "string" ? values["on-complete"] : undefined;
   const output = typeof values.output === "string" ? values.output : undefined;

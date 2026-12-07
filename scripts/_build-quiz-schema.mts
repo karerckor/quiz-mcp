@@ -10,6 +10,7 @@ const SCHEMA_ID = 'https://raw.githubusercontent.com/karerckor/quiz-mcp/main/sch
 // silently. Always run `pnpm schema:gen` after touching questions/index.ts so
 // external consumers of the JSON Schema pick up the new structure.
 export function buildQuizJsonSchema(): Record<string, unknown> {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment -- zod v3 schemas are built by z.object(), not `new ZodType()`; false positive
   const generated = zodToJsonSchema(QuizSchema, {
     name: 'Quiz',
     target: 'jsonSchema7',

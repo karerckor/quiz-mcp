@@ -75,7 +75,7 @@
               class="btn btn-sm join-item"
               aria-label={t('button.move_up_aria')}
               disabled={disabled || i === 0}
-              onclick={() => move(i, -1)}
+              onclick={() => { move(i, -1); }}
             >
               ↑
             </button>
@@ -84,7 +84,7 @@
               class="btn btn-sm join-item"
               aria-label={t('button.move_down_aria')}
               disabled={disabled || i === orderedIds.length - 1}
-              onclick={() => move(i, 1)}
+              onclick={() => { move(i, 1); }}
             >
               ↓
             </button>

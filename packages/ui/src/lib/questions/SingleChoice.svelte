@@ -46,7 +46,7 @@
           value={option.id}
           {checked}
           {disabled}
-          onchange={() => select(option.id)}
+          onchange={() => { select(option.id); }}
         />
         <span class="flex min-w-0 grow flex-col gap-2">
           <span class="label-text text-base-content"><Md content={option.label} inline /></span>

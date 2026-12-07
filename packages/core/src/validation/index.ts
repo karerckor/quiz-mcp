@@ -34,25 +34,25 @@ export * from './upload.js';
 export function buildAnswerSchema(q: Question): z.ZodType<Answer> {
   switch (q._kind) {
     case 'single_choice':
-      return buildSingleChoiceAnswerSchema(q) as unknown as z.ZodType<Answer>;
+      return buildSingleChoiceAnswerSchema(q);
     case 'multiple_choice':
-      return buildMultipleChoiceAnswerSchema(q) as unknown as z.ZodType<Answer>;
+      return buildMultipleChoiceAnswerSchema(q);
     case 'short_text':
-      return buildShortTextAnswerSchema(q) as unknown as z.ZodType<Answer>;
+      return buildShortTextAnswerSchema(q);
     case 'long_text':
-      return buildLongTextAnswerSchema(q) as unknown as z.ZodType<Answer>;
+      return buildLongTextAnswerSchema(q);
     case 'dropdown':
-      return buildDropdownAnswerSchema(q) as unknown as z.ZodType<Answer>;
+      return buildDropdownAnswerSchema(q);
     case 'fill_gaps':
-      return buildFillGapsAnswerSchema(q) as unknown as z.ZodType<Answer>;
+      return buildFillGapsAnswerSchema(q);
     case 'match':
-      return buildMatchAnswerSchema(q) as unknown as z.ZodType<Answer>;
+      return buildMatchAnswerSchema(q);
     case 'scale':
-      return buildScaleAnswerSchema(q) as unknown as z.ZodType<Answer>;
+      return buildScaleAnswerSchema(q);
     case 'sorting':
-      return buildSortingAnswerSchema(q) as unknown as z.ZodType<Answer>;
+      return buildSortingAnswerSchema(q);
     case 'upload':
-      return buildUploadAnswerSchema(q) as unknown as z.ZodType<Answer>;
+      return buildUploadAnswerSchema(q);
     default: {
       const _exhaustive: never = q;
       throw new Error(
@@ -87,10 +87,7 @@ export function validateAnswer(
     }
     return { success: true, data: undefined };
   }
-  return buildAnswerSchema(question).safeParse(answer) as z.SafeParseReturnType<
-    unknown,
-    Answer | undefined
-  >;
+  return buildAnswerSchema(question).safeParse(answer);
 }
 
 export interface ValidateQuizResult {
@@ -116,8 +113,8 @@ export function validateQuiz(
 }
 
 // Public helper for consumers (runner-ui) to decode Issue[] out of a Zod result.
-export function extractIssues<T extends z.SafeParseReturnType<unknown, any>>(
-  result: T,
+export function extractIssues(
+  result: z.SafeParseReturnType<unknown, unknown>,
 ): Issue[] {
   if (result.success) return [];
   return result.error.issues.map((zi) => {

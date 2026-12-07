@@ -15,7 +15,7 @@ const REPORT: AnswersReport = {
 describe("writeReportFile", () => {
   let tmp: string;
   beforeAll(() => { tmp = mkdtempSync(join(tmpdir(), "file-sink-")); });
-  afterAll(() => rmSync(tmp, { recursive: true, force: true }));
+  afterAll(() => { rmSync(tmp, { recursive: true, force: true }); });
 
   it("writes pretty-printed JSON", async () => {
     const path = join(tmp, "out.json");

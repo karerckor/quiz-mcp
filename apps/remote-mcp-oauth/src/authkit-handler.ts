@@ -1,6 +1,6 @@
 import type { AuthRequest, OAuthHelpers } from "@cloudflare/workers-oauth-provider";
 import { type AccessToken, type AuthenticationResponse, WorkOS } from "@workos-inc/node";
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import * as jose from "jose";
 import type { Props } from "./props";
 import {
@@ -16,10 +16,12 @@ import {
 } from "./workers-oauth-utils";
 import { quizRoutes } from "./quiz-routes";
 
-const app = new Hono<{
+type AppEnv = {
 	Bindings: Env & { OAUTH_PROVIDER: OAuthHelpers };
 	Variables: { workOS: WorkOS };
-}>();
+};
+
+const app = new Hono<AppEnv>();
 
 app.use(async (c, next) => {
 	c.set("workOS", new WorkOS(c.env.WORKOS_CLIENT_SECRET));
@@ -102,17 +104,18 @@ app.post("/authorize", async (c) => {
 		headers.append("Set-Cookie", sessionBindingCookie);
 
 		return redirectToAuthKit(c, stateToken, Object.fromEntries(headers));
-	} catch (error: any) {
+	} catch (error) {
 		console.error("POST /authorize error:", error);
 		if (error instanceof OAuthError) {
 			return error.toResponse();
 		}
 		// Unexpected non-OAuth error
-		return c.text(`Internal server error: ${error.message}`, 500);
+		const message = error instanceof Error ? error.message : String(error);
+		return c.text(`Internal server error: ${message}`, 500);
 	}
 });
 
-function redirectToAuthKit(c: any, stateToken: string, headers: Record<string, string> = {}) {
+function redirectToAuthKit(c: Context<AppEnv>, stateToken: string, headers: Record<string, string> = {}) {
 	const workOS = c.get("workOS");
 	return new Response(null, {
 		headers: {
@@ -154,7 +157,7 @@ app.get("/callback", async (c) => {
 		const result = await validateOAuthState(c.req.raw, c.env.OAUTH_KV);
 		oauthReqInfo = result.oauthReqInfo;
 		clearSessionCookie = result.clearCookie;
-	} catch (error: any) {
+	} catch (error) {
 		if (error instanceof OAuthError) {
 			return error.toResponse();
 		}

@@ -108,7 +108,9 @@ export class QuizService implements QuizServiceContract {
 	}
 }
 
-function parseTtl(value: number | string | undefined): number | undefined {
+// Env bindings are external data; accept null defensively even though the
+// generated Env types only list number | string | undefined.
+function parseTtl(value: number | string | null | undefined): number | undefined {
 	if (value === undefined || value === null || value === "") return undefined;
 	const n = typeof value === "number" ? value : Number(value);
 	return Number.isFinite(n) && n > 0 ? Math.floor(n) : undefined;

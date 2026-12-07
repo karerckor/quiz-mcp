@@ -85,6 +85,7 @@
     {disabled}
     {onChange}
   />
+<!-- eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- a bare {:else} does not narrow the union in svelte-eslint-parser; the explicit check keeps the Upload prop typed -->
 {:else if question._kind === 'upload'}
   <Upload
     {question}

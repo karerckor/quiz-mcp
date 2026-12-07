@@ -31,7 +31,7 @@ export class RunnerHost {
     private readonly buildApp: () => Hono,
     deps: RunnerHostDeps = {},
   ) {
-    this.serveFn = deps.serve ?? (defaultServe as unknown as ServeFn);
+    this.serveFn = deps.serve ?? (defaultServe);
   }
 
   async ensureStarted(): Promise<void> {
@@ -95,7 +95,7 @@ export class RunnerHost {
     }
     // At this point state is "running" — cast to extract server.
     const { server } = this.state as Extract<State, { kind: "running" }>;
-    await new Promise<void>((resolve) => server.close(() => resolve()));
+    await new Promise<void>((resolve) => { server.close(() => { resolve(); }); });
     this.state = { kind: "stopped" };
     this.active.clear();
     this.read.clear();

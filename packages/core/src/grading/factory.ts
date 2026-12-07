@@ -175,7 +175,7 @@ export function createGraduator(
   for (const q of parsedQuiz.questions) {
     const body = keys[q.id];
     const full = { ...body, _kind: q._kind, questionId: q.id };
-    const parsed = keySchemaFor(q._kind).parse(full) as AnswerKey;
+    const parsed = keySchemaFor(q._kind).parse(full);
     keysById.set(q.id, parsed);
   }
 
@@ -235,8 +235,8 @@ export function createGraduator(
       let correctCount = 0;
       let answered = 0;
       for (let i = 0; i < parsedQuiz.questions.length; i++) {
-        const q = parsedQuiz.questions[i]!;
-        const r = results[i]!;
+        const q = parsedQuiz.questions[i];
+        const r = results[i];
         const weight = q.score ?? 1;
         maxScore += weight;
         totalScore += r.score * weight;

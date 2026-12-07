@@ -436,7 +436,7 @@ export interface ApprovalDialogOptions {
 	 * Arbitrary state data to pass through the approval flow
 	 * Will be encoded in the form and returned when approval is complete
 	 */
-	state: Record<string, any>;
+	state: Record<string, unknown>;
 	/**
 	 * CSRF token to include in the form
 	 */
@@ -821,7 +821,7 @@ async function getApprovedClientsFromCookie(
 		) {
 			return null;
 		}
-		return approvedClients as string[];
+		return approvedClients;
 	} catch (_e) {
 		return null;
 	}
@@ -844,8 +844,10 @@ async function verifySignature(
 	const key = await importKey(secret);
 	const enc = new TextEncoder();
 	try {
+		const bytePairs = signatureHex.match(/.{1,2}/g);
+		if (!bytePairs) return false;
 		const signatureBytes = new Uint8Array(
-			signatureHex.match(/.{1,2}/g)!.map((byte) => Number.parseInt(byte, 16)),
+			bytePairs.map((byte) => Number.parseInt(byte, 16)),
 		);
 		return await crypto.subtle.verify("HMAC", key, signatureBytes.buffer, enc.encode(data));
 	} catch (_e) {

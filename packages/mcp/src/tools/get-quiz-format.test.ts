@@ -8,7 +8,7 @@ describe("get_quiz_format handler", () => {
     expect(result.isError).toBeUndefined();
     expect(result.structuredContent).toBeDefined();
 
-    const schema = result.structuredContent!.schema as Record<string, unknown>;
+    const schema = result.structuredContent?.schema as Record<string, unknown>;
     expect(schema).toBeDefined();
     expect(typeof schema).toBe("object");
     expect(schema.type).toBe("object");

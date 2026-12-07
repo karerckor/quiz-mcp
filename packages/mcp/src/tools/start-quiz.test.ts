@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { Answer, Quiz, QuizDefinition } from "@quiz-mcp/core";
+import type { Quiz, QuizDefinition } from "@quiz-mcp/core";
 import type { QuizService, QuizState } from "@quiz-mcp/runner-api";
 import { makeStartQuizHandler } from "./start-quiz.js";
 
@@ -29,7 +29,7 @@ function fakeService(nextId = "generated-id") {
     },
     async saveAnswer() {},
     async finishQuiz(id, answers) { states.set(id, { finished: true, answers }); },
-    async getState(id) { return states.get(id) ?? { finished: false, answers: {} as Record<string, Answer> }; },
+    async getState(id) { return states.get(id) ?? { finished: false, answers: {} }; },
   };
   return { service, quizzes, states };
 }

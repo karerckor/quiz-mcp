@@ -35,7 +35,8 @@ const resolveRunnerUiDistDir = (uiAssetsDir?: string): string =>
 const readManifest = (manifestPath: string): Assets => {
   const raw = fs.readFileSync(manifestPath, "utf8");
   const manifest = JSON.parse(raw) as ViteManifest;
-  const entry = manifest[ENTRY_KEY];
+  // The manifest is external JSON; the entry key may be absent at runtime.
+  const entry = manifest[ENTRY_KEY] as ViteManifestEntry | undefined;
   if (!entry) throw new Error(`assets: manifest has no entry for "${ENTRY_KEY}" at ${manifestPath}`);
   const css = entry.css?.[0];
   if (!css) throw new Error(`assets: manifest entry "${ENTRY_KEY}" has no CSS asset`);

@@ -86,7 +86,7 @@ export function createRunnerServer(options: RunnerServerOptions): Hono {
     // concurrently deleted between the two calls.
     try {
       const quiz = await service.getQuiz(quizId);
-      return c.html(
+      return await c.html(
         <Shell
           quiz={quiz}
           quizId={quizId}

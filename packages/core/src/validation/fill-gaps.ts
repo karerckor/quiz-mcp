@@ -9,7 +9,8 @@ export function buildFillGapsAnswerSchema(q: FillGapsQuestion) {
       p._kind !== 'text',
   );
   const gapIds = new Set(gaps.map((g) => g.gapId));
-  const dropdownOptionsByGapId: Record<string, Set<string>> = {};
+  // Only dropdown gaps get an entry; other gap kinds look up undefined.
+  const dropdownOptionsByGapId: Record<string, Set<string> | undefined> = {};
   for (const g of gaps) {
     if (g._kind === 'dropdown_gap') {
       dropdownOptionsByGapId[g.gapId] = new Set(g.options.map((o) => o.id));
@@ -43,7 +44,9 @@ export function buildFillGapsAnswerSchema(q: FillGapsQuestion) {
 
     if (q.required) {
       for (const g of gaps) {
-        const v = fills[g.gapId];
+        // An unanswered required gap is absent from `fills` at runtime even
+        // though the Record type claims every key is a string.
+        const v = fills[g.gapId] as string | undefined;
         if (v === undefined || v === '') {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,

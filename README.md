@@ -180,10 +180,24 @@ pnpm install
 |---|---|
 | `pnpm build` | Build all packages (Turborepo respects the `^build` graph). |
 | `pnpm test` | Run the full test suite. |
-| `pnpm lint` | Run lint tasks across the workspace. |
+| `pnpm lint` | Lint every workspace and `scripts/` with ESLint (type-aware, strict). |
 | `pnpm typecheck` | Type-check every package. |
 | `pnpm typecheck:scripts` | Type-check the build and schema scripts in `scripts/`. |
 | `pnpm dev` | Watch mode, parallel across packages. |
+
+### Git hooks
+
+`pnpm install` runs `husky` via the `prepare` script and points `core.hooksPath` at
+`.husky/_`, so the hooks are active in every clone without extra setup.
+
+- **pre-commit** — `lint-staged` runs `eslint --fix` on the staged `.ts`/`.tsx`/`.mts`/`.js`/`.svelte`
+  files only and re-stages the result. Unfixable lint errors block the commit.
+- **Pull requests into `main`** — `.github/workflows/ci.yml` runs the full `pnpm lint`
+  and `pnpm typecheck` across the whole repository.
+
+ESLint is type-aware, so it uses the workspace `dist/` type declarations. Run `pnpm build`
+once after cloning for full type information locally (the CI job builds them automatically).
+`git commit --no-verify` skips the hook; use it only for throwaway commits.
 
 ## Quiz schema
 
