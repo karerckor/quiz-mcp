@@ -104,7 +104,7 @@ describe("RunnerHost", () => {
     expect(host.isRunning()).toBe(true);
   });
 
-  it("shouldAutoStop truth table", async () => {
+  it("shouldAutoStop truth table", () => {
     const { fakeServe } = makeFakeServe();
     const host = new RunnerHost(() => new Hono(), { serve: fakeServe });
 

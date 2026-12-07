@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Quiz } from "@quiz-mcp/core";
 import { createInMemoryQuizService } from "@quiz-mcp/runner-api/in-memory";
-import { withFinishHook } from "./observable-service.js";
+import { withFinishHook, type FinishHookCtx } from "./observable-service.js";
 
 const QUIZ: Quiz = {
   id: "q1",
@@ -16,7 +16,7 @@ const flush = () => new Promise((r) => setImmediate(r));
 describe("withFinishHook", () => {
   it("fires hook after finishQuiz with quiz and final state", async () => {
     const inner = createInMemoryQuizService([QUIZ]);
-    const onFinish = vi.fn().mockResolvedValue(undefined);
+    const onFinish = vi.fn<(ctx: FinishHookCtx) => Promise<void>>().mockResolvedValue(undefined);
     const service = withFinishHook(inner, onFinish);
 
     await service.finishQuiz("q1", {
@@ -38,7 +38,7 @@ describe("withFinishHook", () => {
 
   it("does not fire hook on saveAnswer", async () => {
     const inner = createInMemoryQuizService([QUIZ]);
-    const onFinish = vi.fn().mockResolvedValue(undefined);
+    const onFinish = vi.fn<(ctx: FinishHookCtx) => Promise<void>>().mockResolvedValue(undefined);
     const service = withFinishHook(inner, onFinish);
 
     await service.saveAnswer("q1", {

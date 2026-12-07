@@ -12,7 +12,7 @@ const noopOpenBrowser = async (): Promise<void> => {};
 export class QuizMCP extends McpAgent<Env, unknown, Props> {
 	server!: McpServer;
 
-	async init() {
+	init(): Promise<void> {
 		const props = this.props;
 		if (!props) throw new Error("QuizMCP.init requires authenticated props");
 		const service = new QuizService(
@@ -73,6 +73,7 @@ export class QuizMCP extends McpAgent<Env, unknown, Props> {
 				};
 			},
 		);
+		return Promise.resolve();
 	}
 }
 

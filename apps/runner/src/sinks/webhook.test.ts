@@ -13,7 +13,9 @@ describe("sendWebhook", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it("POSTs JSON body with content-type and resolves on 2xx", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(new Response("", { status: 200 }));
+    const fetchMock = vi
+      .fn<(url: string, init: RequestInit) => Promise<Response>>()
+      .mockResolvedValue(new Response("", { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
 
     await sendWebhook("https://example.com/hook", REPORT);
