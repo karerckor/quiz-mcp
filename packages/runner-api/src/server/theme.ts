@@ -47,7 +47,7 @@ const TOKEN_MAP: Record<keyof SemanticTheme, string> = {
 
 /**
  * Baked-in default palette applied when the caller does not pass `theme` to
- * `createRunnerServer`. A warm amber-on-cream light palette.
+ * `createRunnerServer`. A dark slate palette with an indigo primary.
  * Callers can cherry-pick overrides by spreading: `theme: { ...DEFAULT_THEME, primary: "#ff00aa" }`.
  * Pass `theme: {}` to opt out entirely and fall through to DaisyUI defaults.
  */

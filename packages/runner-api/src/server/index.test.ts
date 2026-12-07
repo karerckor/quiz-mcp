@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Quiz } from "@quiz-mcp/core";
 import { QuizNotFoundError, type QuizService } from "../service.js";
 import { createRunnerServer } from "./index.js";
+import { DEFAULT_THEME, themeToCssVars } from "./theme.js";
 
 const MINI_QUIZ: Quiz = {
   id: "mini",
@@ -63,8 +64,15 @@ describe("createRunnerServer", () => {
   it("applies DEFAULT_THEME when no theme option is passed", async () => {
     const app = createRunnerServer({ service: inMemoryService() });
     const body = await (await app.request("/mini")).text();
-    expect(body).toContain('id="quiz-theme"');
-    expect(body).toContain("--color-primary:oklch(79% 0.184 86.047)");
+    expect(body).toContain('<style id="quiz-theme">');
+    // Shipped identity colour — matches DEFAULT_THEME and docs/quiz-runner.png.
+    expect(body).toContain("--color-primary:#6366f1");
+    // Every DEFAULT_THEME token reaches the SSR :root block.
+    const expected = themeToCssVars(DEFAULT_THEME);
+    expect(Object.keys(expected)).toHaveLength(20);
+    for (const [cssVar, value] of Object.entries(expected)) {
+      expect(body).toContain(`${cssVar}:${value}`);
+    }
   });
 
   it("omits <style id=\"quiz-theme\"> when theme is explicitly empty", async () => {
