@@ -12,17 +12,17 @@ const MINI_QUIZ: Quiz = {
 
 function inMemoryService(): QuizService {
   return {
-    async registerQuiz(definition) {
-      return { ...definition, id: "generated" };
+    registerQuiz(definition) {
+      return Promise.resolve({ ...definition, id: "generated" });
     },
-    async quizExists(id) { return id === MINI_QUIZ.id; },
-    async getQuiz(id) {
-      if (id !== MINI_QUIZ.id) throw new QuizNotFoundError(id);
-      return MINI_QUIZ;
+    quizExists(id) { return Promise.resolve(id === MINI_QUIZ.id); },
+    getQuiz(id) {
+      if (id !== MINI_QUIZ.id) return Promise.reject(new QuizNotFoundError(id));
+      return Promise.resolve(MINI_QUIZ);
     },
     async saveAnswer() {},
     async finishQuiz() {},
-    async getState() { return { finished: false, answers: {} }; },
+    getState() { return Promise.resolve({ finished: false, answers: {} }); },
   };
 }
 
@@ -111,7 +111,7 @@ describe("createRunnerServer", () => {
     const calls: unknown[] = [];
     const service: QuizService = {
       ...inMemoryService(),
-      async saveAnswer(quizId, answer) { calls.push({ quizId, answer }); },
+      saveAnswer(quizId, answer) { calls.push({ quizId, answer }); return Promise.resolve(); },
     };
     const app = createRunnerServer({ service });
     const res = await app.request("/mini/answer", {
