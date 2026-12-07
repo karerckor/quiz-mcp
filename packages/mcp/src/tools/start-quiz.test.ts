@@ -13,23 +13,23 @@ function fakeService(nextId = "generated-id") {
   const states = new Map<string, QuizState>();
   let counter = 0;
   const service: QuizService = {
-    async registerQuiz(definition) {
+    registerQuiz(definition) {
       const id = `${nextId}${counter === 0 ? "" : `-${counter}`}`;
       counter += 1;
       const quiz: Quiz = { ...definition, id };
       quizzes.set(id, quiz);
       states.delete(id);
-      return quiz;
+      return Promise.resolve(quiz);
     },
-    async quizExists(id) { return quizzes.has(id); },
-    async getQuiz(id) {
+    quizExists(id) { return Promise.resolve(quizzes.has(id)); },
+    getQuiz(id) {
       const q = quizzes.get(id);
-      if (!q) throw new Error(`not found: ${id}`);
-      return q;
+      if (!q) return Promise.reject(new Error(`not found: ${id}`));
+      return Promise.resolve(q);
     },
     async saveAnswer() {},
-    async finishQuiz(id, answers) { states.set(id, { finished: true, answers }); },
-    async getState(id) { return states.get(id) ?? { finished: false, answers: {} }; },
+    finishQuiz(id, answers) { states.set(id, { finished: true, answers }); return Promise.resolve(); },
+    getState(id) { return Promise.resolve(states.get(id) ?? { finished: false, answers: {} }); },
   };
   return { service, quizzes, states };
 }
