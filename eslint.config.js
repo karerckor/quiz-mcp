@@ -4,18 +4,6 @@ import svelte from "eslint-plugin-svelte";
 import svelteParser from "svelte-eslint-parser";
 import tseslint from "typescript-eslint";
 
-// Type-safety debt deferred to a follow-up issue ("type the untyped boundaries:
-// JSON.parse / MCP SDK responses / test doubles"): these need typed parsing at
-// untyped I/O / mock boundaries, not a lint-mechanical edit. Kept visible as warnings.
-const DEBT = {
-  "@typescript-eslint/no-unsafe-assignment": "warn",
-  "@typescript-eslint/no-unsafe-member-access": "warn",
-  "@typescript-eslint/no-unsafe-argument": "warn",
-  "@typescript-eslint/no-unsafe-call": "warn",
-  "@typescript-eslint/no-unsafe-return": "warn",
-  "@typescript-eslint/require-await": "warn",
-};
-
 export default tseslint.config(
   {
     ignores: [
@@ -32,7 +20,6 @@ export default tseslint.config(
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
     },
     rules: {
-      ...DEBT,
       "no-undef": "off", // TS already reports these; js/recommended's copy misfires on .svelte
       "@typescript-eslint/no-unused-vars": [
         "error",
@@ -60,7 +47,6 @@ export default tseslint.config(
       },
     },
     rules: {
-      ...DEBT,
       "no-undef": "off",
       "@typescript-eslint/restrict-template-expressions": ["error", { allowNumber: true, allowBoolean: true }],
     },

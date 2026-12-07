@@ -41,7 +41,7 @@ function checkFreshness(): string {
 }
 
 function checkRoundTrip(schemaText: string): void {
-  const sample = JSON.parse(readFileSync(FIXTURE_PATH, 'utf8'));
+  const sample: unknown = JSON.parse(readFileSync(FIXTURE_PATH, 'utf8'));
 
   try {
     QuizSchema.parse(sample);
