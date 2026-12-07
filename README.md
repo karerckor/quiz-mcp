@@ -172,7 +172,7 @@ The runner exits with code `0` on success, `1` on load/validation failure, `2` i
 
 | Tool | Version |
 |---|---|
-| Node.js | ≥ 20 |
+| Node.js | 24 — the version CI builds and tests with (`.github/workflows/ci.yml`) |
 | pnpm | 10.8.1 (pinned via `packageManager`) |
 
 ## Development
