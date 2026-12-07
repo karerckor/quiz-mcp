@@ -9,6 +9,13 @@ Useful for teachers building quizzes with AI, researchers running structured int
 
 ## Quick start
 
+### Requirements
+
+- **Node.js 24** — the version CI builds and tests with (`.github/workflows/ci.yml`).
+  `npx` ships with Node.js, so the demo below needs nothing else installed.
+- **pnpm 10.8.1** — only needed to work on the repository itself; pinned by `packageManager`
+  in the root `package.json`.
+
 ### Try the demo quiz (no install, no clone)
 
 Run the bundled 7-question JavaScript basics quiz straight from GitHub:
