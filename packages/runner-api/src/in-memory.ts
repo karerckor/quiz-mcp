@@ -15,32 +15,34 @@ export function createInMemoryQuizService(quizzes: Quiz[] = []): QuizService {
   };
 
   return {
-    async registerQuiz(definition) {
+    registerQuiz(definition) {
       const quiz: Quiz = { ...definition, id: newId() };
       quizMap.set(quiz.id, quiz);
       runtime.set(quiz.id, { answers: new Map(), finished: false });
-      return quiz;
+      return Promise.resolve(quiz);
     },
-    async quizExists(quizId) { return quizMap.has(quizId); },
-    async getQuiz(quizId) {
+    quizExists(quizId) { return Promise.resolve(quizMap.has(quizId)); },
+    getQuiz(quizId) {
       const q = quizMap.get(quizId);
-      if (!q) throw new QuizNotFoundError(quizId);
-      return q;
+      if (!q) return Promise.reject(new QuizNotFoundError(quizId));
+      return Promise.resolve(q);
     },
-    async saveAnswer(quizId, answer) {
+    saveAnswer(quizId, answer) {
       const r = require_(quizId);
       r.answers.set(answer.questionId, answer);
       r.finished = false;
+      return Promise.resolve();
     },
-    async finishQuiz(quizId, answers) {
+    finishQuiz(quizId, answers) {
       const r = require_(quizId);
       r.answers.clear();
       for (const [qid, a] of Object.entries(answers)) r.answers.set(qid, a);
       r.finished = true;
+      return Promise.resolve();
     },
-    async getState(quizId): Promise<QuizState> {
+    getState(quizId): Promise<QuizState> {
       const r = require_(quizId);
-      return { finished: r.finished, answers: Object.fromEntries(r.answers) };
+      return Promise.resolve({ finished: r.finished, answers: Object.fromEntries(r.answers) });
     },
   };
 }

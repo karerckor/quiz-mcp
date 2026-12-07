@@ -14,24 +14,24 @@ function fakeInner(seed: { state?: QuizState } = {}): QuizService & { calls: str
   if (seed.state) states.set(QUIZ.id, seed.state);
   return {
     calls,
-    async registerQuiz(definition) {
+    registerQuiz(definition) {
       const quiz: Quiz = { ...definition, id: "q1" };
       calls.push(`registerQuiz:${quiz.id}`);
       quizzes.set(quiz.id, quiz);
-      return quiz;
+      return Promise.resolve(quiz);
     },
-    async quizExists(id) { calls.push(`quizExists:${id}`); return quizzes.has(id); },
-    async getQuiz(id) {
+    quizExists(id) { calls.push(`quizExists:${id}`); return Promise.resolve(quizzes.has(id)); },
+    getQuiz(id) {
       calls.push(`getQuiz:${id}`);
       const quiz = quizzes.get(id);
-      if (!quiz) throw new Error(`fakeInner: no quiz registered for ${id}`);
-      return quiz;
+      if (!quiz) return Promise.reject(new Error(`fakeInner: no quiz registered for ${id}`));
+      return Promise.resolve(quiz);
     },
-    async saveAnswer(id, _a) { calls.push(`saveAnswer:${id}`); },
-    async finishQuiz(id, answers) { calls.push(`finishQuiz:${id}`); states.set(id, { finished: true, answers }); },
-    async getState(id) {
+    saveAnswer(id, _a) { calls.push(`saveAnswer:${id}`); return Promise.resolve(); },
+    finishQuiz(id, answers) { calls.push(`finishQuiz:${id}`); states.set(id, { finished: true, answers }); return Promise.resolve(); },
+    getState(id) {
       calls.push(`getState:${id}`);
-      return states.get(id) ?? { finished: false, answers: {} };
+      return Promise.resolve(states.get(id) ?? { finished: false, answers: {} });
     },
   };
 }

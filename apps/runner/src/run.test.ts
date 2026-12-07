@@ -42,7 +42,7 @@ describe("run (integration)", () => {
     const code = await runPromise;
     expect(code).toBe(0);
 
-    const written = JSON.parse(readFileSync(outPath, "utf8"));
+    const written: unknown = JSON.parse(readFileSync(outPath, "utf8"));
     expect(written).toMatchObject({
       quizId: "q1",
       title: "Demo",

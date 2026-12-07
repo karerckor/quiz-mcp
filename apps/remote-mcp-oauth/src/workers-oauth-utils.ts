@@ -787,6 +787,10 @@ export function renderApprovalDialog(request: Request, options: ApprovalDialogOp
 
 // --- Helper Functions ---
 
+function isStringArray(value: unknown): value is string[] {
+	return Array.isArray(value) && value.every((item) => typeof item === "string");
+}
+
 async function getApprovedClientsFromCookie(
 	request: Request,
 	cookieSecret: string,
@@ -814,14 +818,8 @@ async function getApprovedClientsFromCookie(
 	if (!isValid) return null;
 
 	try {
-		const approvedClients = JSON.parse(payload);
-		if (
-			!Array.isArray(approvedClients) ||
-			!approvedClients.every((item) => typeof item === "string")
-		) {
-			return null;
-		}
-		return approvedClients;
+		const parsed: unknown = JSON.parse(payload);
+		return isStringArray(parsed) ? parsed : null;
 	} catch (_e) {
 		return null;
 	}

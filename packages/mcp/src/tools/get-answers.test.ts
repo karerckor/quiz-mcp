@@ -75,22 +75,22 @@ function fakeService(seed: { quiz?: Quiz; state?: QuizState } = {}): QuizService
   if (seed.quiz) quizzes.set(seed.quiz.id, seed.quiz);
   if (seed.quiz && seed.state) states.set(seed.quiz.id, seed.state);
   return {
-    async registerQuiz(definition) {
+    registerQuiz(definition) {
       const quiz: Quiz = { ...definition, id: "generated" };
       quizzes.set(quiz.id, quiz);
-      return quiz;
+      return Promise.resolve(quiz);
     },
-    async quizExists(id) { return quizzes.has(id); },
-    async getQuiz(id) {
+    quizExists(id) { return Promise.resolve(quizzes.has(id)); },
+    getQuiz(id) {
       const q = quizzes.get(id);
-      if (!q) throw new QuizNotFoundError(id);
-      return q;
+      if (!q) return Promise.reject(new QuizNotFoundError(id));
+      return Promise.resolve(q);
     },
     async saveAnswer() {},
     async finishQuiz() {},
-    async getState(id) {
-      if (!quizzes.has(id)) throw new QuizNotFoundError(id);
-      return states.get(id) ?? { finished: false, answers: {} };
+    getState(id) {
+      if (!quizzes.has(id)) return Promise.reject(new QuizNotFoundError(id));
+      return Promise.resolve(states.get(id) ?? { finished: false, answers: {} });
     },
   };
 }

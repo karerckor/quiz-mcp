@@ -21,6 +21,15 @@ type AppEnv = {
 	Variables: { workOS: WorkOS };
 };
 
+/** The `state` form field is attacker-controllable: only trust its shape. */
+function parseOAuthState(encoded: string): { oauthReqInfo?: AuthRequest } {
+	const parsed: unknown = JSON.parse(encoded);
+	if (typeof parsed !== "object" || parsed === null) {
+		throw new Error("OAuth state payload is not an object");
+	}
+	return parsed;
+}
+
 const app = new Hono<AppEnv>();
 
 app.use(async (c, next) => {
@@ -78,7 +87,7 @@ app.post("/authorize", async (c) => {
 
 		let state: { oauthReqInfo?: AuthRequest };
 		try {
-			state = JSON.parse(atob(encodedState));
+			state = parseOAuthState(atob(encodedState));
 		} catch (_e) {
 			return c.text("Invalid state data", 400);
 		}

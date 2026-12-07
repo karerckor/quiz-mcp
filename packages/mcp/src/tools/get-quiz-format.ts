@@ -20,7 +20,7 @@ export const getQuizFormatConfig = {
   annotations: { readOnlyHint: true, idempotentHint: true },
 } as const;
 
-export const getQuizFormatHandler = async (): Promise<CallToolResult> => {
+export const getQuizFormatHandler = (): CallToolResult => {
   const schema = zodToJsonSchema(QuizDefinitionSchema) as Record<string, unknown>;
   return {
     content: [
