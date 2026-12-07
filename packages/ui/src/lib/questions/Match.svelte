@@ -68,7 +68,7 @@
           value={selectedRight}
           placeholder={t('question.match.unset_label')}
           {disabled}
-          onChange={(val) => { setMatch(left.id, val); }}
+          onChange={(val: string) => { setMatch(left.id, val); }}
         />
       </div>
     {/each}

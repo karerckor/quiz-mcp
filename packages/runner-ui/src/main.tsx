@@ -1,6 +1,7 @@
 import { render } from "hono/jsx/dom";
 import "@quiz-mcp/web-components";
 import "./styles.css";
+import type { Quiz } from "@quiz-mcp/core";
 import { QuizHost } from "./quiz-host";
 
 const mount = document.getElementById("quiz-host");
@@ -18,6 +19,6 @@ if (!dataNode || !dataNode.textContent) {
   throw new Error("runner-ui: missing #quiz-data JSON payload");
 }
 
-const quiz = JSON.parse(dataNode.textContent);
+const quiz = JSON.parse(dataNode.textContent) as Quiz;
 
 render(<QuizHost quizId={quizId} quiz={quiz} />, mount);

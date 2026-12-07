@@ -58,7 +58,7 @@
       value={selections[0] ?? ''}
       placeholder={t('question.dropdown.placeholder')}
       {disabled}
-      onChange={(val) => { emit(val ? [val] : []); }}
+      onChange={(val: string) => { emit(val ? [val] : []); }}
     />
   {:else if question.mode === 'multiple'}
     <div class="border-base-300 rounded-box flex flex-col gap-1 border p-2">

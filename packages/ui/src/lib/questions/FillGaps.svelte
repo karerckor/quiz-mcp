@@ -40,7 +40,7 @@
         value={fills[part.gapId] ?? ''}
         placeholder="—"
         {disabled}
-        onChange={(val) => { setGap(part.gapId, val); }}
+        onChange={(val: string) => { setGap(part.gapId, val); }}
       />{/if}
   {/each}
 </div>

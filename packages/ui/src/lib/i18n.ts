@@ -83,8 +83,12 @@ export function makeTranslator(dict: I18nDict): Translate {
     }
     const template = resolve(effectiveKey);
     if (!params) return template;
-    return template.replace(/\{(\w+)\}/g, (_, name) =>
-      (params[name] as string | number | undefined) != null ? String(params[name]) : "",
-    );
+    // `TranslateParams` is a full Record, but callers pass sparse override objects,
+    // so a placeholder key can be absent at runtime.
+    const sparseParams: Record<string, string | number | undefined> = params;
+    return template.replace(/\{(\w+)\}/g, (_, name: string) => {
+      const value = sparseParams[name];
+      return value != null ? String(value) : "";
+    });
   };
 }

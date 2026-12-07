@@ -81,7 +81,7 @@ export const QuizHost = ({ quizId, quiz }: QuizHostProps) => {
     })();
 
     const onAnswer = (event: Event) => {
-      const detail = (event as CustomEvent).detail;
+      const detail = (event as CustomEvent<unknown>).detail;
       setErrors(null);
       setFinished(false);
       fetch(`${apiBase}/answer`, {
